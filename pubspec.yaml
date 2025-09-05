@@ -10,6 +10,12 @@ dependencies:
   flutter:
     sdk: flutter
 
+
+  intl: ^0.18.1
+
+
+  google_fonts: ^6.2.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -19,4 +25,4 @@ flutter:
   uses-material-design: true
 
   assets:
-   - assets/images/
+    - assets/images/

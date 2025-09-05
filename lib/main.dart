@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:mobilelab1cet203/screen/home.dart';
 import 'package:mobilelab1cet203/screen/item.dart';
 import 'package:mobilelab1cet203/screen/addform.dart';
 
 void main() {
-  runApp(const MyApp());                     // ✅ เดิมเป็น AddForm()
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -12,11 +13,25 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: "RMUTR Activities", // ตั้งชื่อแอป
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        primaryColor: const Color.fromARGB(255, 255, 123, 35),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color.fromARGB(255, 255, 129, 129),
+          centerTitle: true,
+          titleTextStyle: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: Color.fromARGB(255, 255, 255, 255),
+          ),
+        ),
+      ),
       initialRoute: '/',
       routes: {
-        '/': (context) => const Item(),      // ✅ หน้าแรก
-        '/addform': (context) => const AddForm(),  // ✅ เส้นทางไปหน้าเพิ่มข้อมูล
+        '/': (context) => const HomeScreen(),   // หน้าแรก
+        '/item': (context) => const Item(),     // รายละเอียดกิจกรรม
+        '/addform': (context) => const AddForm(), // เพิ่มกิจกรรม
       },
     );
   }

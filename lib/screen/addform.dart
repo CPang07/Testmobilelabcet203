@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/foodmenu.dart';
+import '../models/activity.dart';
 
 class AddForm extends StatefulWidget {
   const AddForm({super.key});
@@ -11,143 +11,192 @@ class AddForm extends StatefulWidget {
 class _AddFormState extends State<AddForm> {
   final _formKey = GlobalKey<FormState>();
 
-  // State เก็บค่าที่กรอก
-  String _name = '';
-  String _component = '';
-  int _price = 0;
-  FoodType? _foodType;              // ต้องเลือก
-  Foodpic _foodpic = Foodpic.menu1; // ค่าเริ่มต้นของรูป
+  String _title = '';
+  String _description = '';
+  String _imageUrl = '';
+  String _location = '';
+  ActivityType? _type;
+  DateTime _dateTime = DateTime.now();
+
+  Future<void> _pickDate() async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _dateTime,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (date != null) {
+      setState(() {
+        _dateTime = DateTime(
+          date.year,
+          date.month,
+          date.day,
+          _dateTime.hour,
+          _dateTime.minute,
+        );
+      });
+    }
+  }
+
+  Future<void> _pickTime() async {
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_dateTime),
+    );
+    if (time != null) {
+      setState(() {
+        _dateTime = DateTime(
+          _dateTime.year,
+          _dateTime.month,
+          _dateTime.day,
+          time.hour,
+          time.minute,
+        );
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: true,   // ✅ เพิ่มตรงนี้
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title: const Text("เพิ่มข้อมูล"),
-        backgroundColor: const Color.fromARGB(255, 170, 245, 255),
+        title: const Text("เพิ่มกิจกรรมใหม่"),
+        backgroundColor: const Color.fromARGB(255, 255, 138, 42),
         centerTitle: true,
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(30),
+          padding: const EdgeInsets.all(20),
           child: Form(
             key: _formKey,
-            // ✅ ครอบด้วย SingleChildScrollView
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: Column(
                 children: [
-                  // ✅ ชื่ออาหาร
                   TextFormField(
-                    maxLength: 20,
                     decoration: const InputDecoration(
-                      label: Text("ชื่ออาหาร", style: TextStyle(fontSize: 20)),
+                      labelText: "ชื่องาน",
+                      prefixIcon: Icon(Icons.title),
                     ),
                     validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? "กรุณากรอกชื่ออาหาร" : null,
-                    onSaved: (v) => _name = v!.trim(),
+                        (v == null || v.trim().isEmpty) ? "กรุณากรอกชื่องาน" : null,
+                    onSaved: (v) => _title = v!.trim(),
                   ),
-
-                  // ✅ ส่วนประกอบสำคัญ
-                  TextFormField(
-                    maxLength: 100,
-                    decoration: const InputDecoration(
-                      label: Text("ส่วนประกอบสำคัญ", style: TextStyle(fontSize: 20)),
-                    ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? "กรุณากรอกส่วนประกอบสำคัญ" : null,
-                    onSaved: (v) => _component = v!.trim(),
-                  ),
-
-                  // ✅ ราคา
-                  TextFormField(
-                    keyboardType: TextInputType.number, // ✅ จะเด้งคีย์บอร์ดตัวเลข
-                    decoration: const InputDecoration(
-                      label: Text("ราคา", style: TextStyle(fontSize: 20)),
-                    ),
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return "กรุณากรอกราคา";
-                      if (int.tryParse(v) == null) return "กรุณากรอกเป็นตัวเลข";
-                      return null;
-                    },
-                    onSaved: (v) => _price = int.parse(v!),
-                  ),
-
                   const SizedBox(height: 12),
 
-                  // ✅ Dropdown: ชนิดอาหาร
-                  DropdownButtonFormField<FoodType>(
+                  TextFormField(
                     decoration: const InputDecoration(
-                      label: Text("ชนิดอาหาร", style: TextStyle(fontSize: 20)),
+                      labelText: "รายละเอียดกิจกรรม",
+                      prefixIcon: Icon(Icons.description),
                     ),
-                    value: _foodType,
-                    items: FoodType.values
+                    maxLines: 3,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? "กรุณากรอกรายละเอียด" : null,
+                    onSaved: (v) => _description = v!.trim(),
+                  ),
+                  const SizedBox(height: 12),
+
+                  TextFormField(
+                    decoration: const InputDecoration(
+                      labelText: "URL รูปภาพ",
+                      prefixIcon: Icon(Icons.image),
+                    ),
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? "กรุณากรอก URL รูปภาพ" : null,
+                    onSaved: (v) => _imageUrl = v!.trim(),
+                  ),
+                  const SizedBox(height: 12),
+
+                  TextFormField(
+                    decoration: const InputDecoration(
+                      labelText: "สถานที่",
+                      prefixIcon: Icon(Icons.place),
+                    ),
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? "กรุณากรอกสถานที่" : null,
+                    onSaved: (v) => _location = v!.trim(),
+                  ),
+                  const SizedBox(height: 12),
+
+                  DropdownButtonFormField<ActivityType>(
+                    decoration: const InputDecoration(
+                      labelText: "ประเภทกิจกรรม",
+                      prefixIcon: Icon(Icons.category),
+                    ),
+                    value: _type,
+                    items: ActivityType.values
                         .map((type) => DropdownMenuItem(
                               value: type,
                               child: Text(getThaiLabel(type)),
                             ))
                         .toList(),
-                    onChanged: (value) => setState(() => _foodType = value),
-                    validator: (value) => value == null ? "กรุณาเลือกชนิดอาหาร" : null,
+                    onChanged: (value) => setState(() => _type = value),
+                    validator: (value) =>
+                        value == null ? "กรุณาเลือกประเภทกิจกรรม" : null,
                   ),
-
                   const SizedBox(height: 12),
 
-                  // ✅ Dropdown: รูปภาพ + ชื่ออาหาร
-                  DropdownButtonFormField<Foodpic>(
-                    decoration: const InputDecoration(
-                      label: Text("เลือกรูปภาพ", style: TextStyle(fontSize: 20)),
-                    ),
-                    value: _foodpic,
-                    items: Foodpic.values.map((pic) {
-                      return DropdownMenuItem(
-                        value: pic,
-                        child: Row(
-                          children: [
-                            Text(pic.namefood),                // แสดงชื่อ
-                            const SizedBox(width: 10),        // เว้นระยะ
-                            Image.asset(
-                              pic.image,                      // แสดงรูป
-                              width: 30,
-                              height: 30,
-                              fit: BoxFit.cover,
-                            ),
-                          ],
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          "วันที่: ${_dateTime.year}-${_dateTime.month.toString().padLeft(2, '0')}-${_dateTime.day.toString().padLeft(2, '0')}",
                         ),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      if (value != null) setState(() => _foodpic = value);
-                    },
+                      ),
+                      TextButton.icon(
+                        onPressed: _pickDate,
+                        icon: const Icon(Icons.calendar_today, color: Colors.purple),
+                        label: const Text("เลือกวัน"),
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 8),
 
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          "เวลา: ${_dateTime.hour.toString().padLeft(2, '0')}:${_dateTime.minute.toString().padLeft(2, '0')}",
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: _pickTime,
+                        icon: const Icon(Icons.access_time, color: Colors.purple),
+                        label: const Text("เลือกเวลา"),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 20),
 
-                  // ✅ ปุ่มบันทึก
-                  FilledButton(
+                  FilledButton.icon(
                     onPressed: () {
                       if (_formKey.currentState!.validate()) {
                         _formKey.currentState!.save();
 
-                        final newItem = FoodMenu(
-                          name: _name,
-                          component: _component,
-                          price: _price,
-                          type: _foodType!,
-                          foodpic: _foodpic,
+                        final newActivity = Activity(
+                          title: _title,
+                          description: _description,
+                          imageUrl: _imageUrl,
+                          location: _location,
+                          type: _type!,
+                          dateTime: _dateTime,
                         );
 
-                        emp.add(newItem);
+
 
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('บันทึกแล้ว: ${newItem.name}')),
+                          SnackBar(content: Text('บันทึกแล้ว: ${newActivity.title}')),
                         );
 
-                        Navigator.pop(context, newItem);
+                        Navigator.pop(context, newActivity); // ส่งกลับไป HomeScreen
                       }
                     },
-                    style: FilledButton.styleFrom(backgroundColor: Colors.blue),
-                    child: const Text("บันทึก", style: TextStyle(fontSize: 20)),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.purple,
+                    ),
+                    icon: const Icon(Icons.save),
+                    label: const Text("บันทึก", style: TextStyle(fontSize: 18)),
                   ),
                 ],
               ),
